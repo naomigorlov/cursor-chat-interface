@@ -4,6 +4,12 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
+  // Vercel serverless functions have a read-only filesystem except /tmp.
+  // The Cursor SDK writes agent state to ~/.cursor/... so we redirect HOME to /tmp.
+  if (process.env.VERCEL) {
+    process.env.HOME = "/tmp";
+  }
+
   const { messages, apiKey } = await req.json();
   const userMessage: string = messages.at(-1)?.content ?? "";
 
